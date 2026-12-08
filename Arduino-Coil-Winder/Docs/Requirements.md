@@ -1,6 +1,6 @@
 # Arduino Coil Winding Machine (ACWM)
 ## System Requirements Specification
-Version: 0.1 | Date: 2026-12-07 | Status: Proposed
+Version: 0.2 | Date: 2026-12-07 | Status: Design direction approved; implementation pending
 
 ## 1. Objective
 Develop an Arduino-controlled coil winding machine with two synchronized stepper motors, supporting single-layer cylindrical, multi-layer cylindrical, and universal crossover coils.
@@ -33,7 +33,7 @@ Arduino controls a dual stepper driver with independent rotary spindle (Motor 1)
 ## 4. Coil types
 - CW-001: Single-layer cylindrical coil: uniform traverse for one layer.
 - CW-002: Multi-layer cylindrical coil: successive traverses with reversal at layer boundaries.
-- CW-003: Universal crossover coil: synchronized oscillatory traverse with intersecting windings. Pattern geometry and phase relationship TBD.
+- CW-003: Universal crossover coil: synchronized oscillatory traverse with intersecting windings. Support progressive and retrogressive patterns with configurable spacing; exact geometry and phase equations require verification.
 
 ## 5. Functional requirements
 | ID | Requirement |
@@ -76,21 +76,20 @@ For constant-pitch cylindrical winding:
 - Nominal turns per layer ≈ floor(winding width / pitch); actual capacity depends on wire diameter and edge clearance.
 - Example: 60 RPM, 0.5 mm pitch, 8 mm lead gives 0.5 mm/s traverse and 3.75 linear motor RPM.
 - Synchronize by commanded spindle steps, not independent timing alone. Account for motor steps, microstepping, gearing, acceleration and backlash.
-- Universal crossover requires a separate position-versus-spindle-angle model; geometry, traverse ratio and reversal profile TBD.
+- Universal crossover uses the same synchronization engine with a corrected crossover ratio and reciprocating guide position. Exact geometry, ratio correction and feasible reversal profiles require verification.
 
 ## 9. Software architecture
-Proposed modules (C++ header/source pairs where appropriate):
-- CoilWinder.ino: orchestration and state machine.
-- Config.h: hardware pins and constants.
-- MotorRotary: spindle motion.
-- MotorLinear: traverse motion and homing.
-- MotionSync: coordinated step generation.
-- CoilSingle, CoilMulti, CoilUniversal: winding algorithms.
-- KeypadControl, DisplayControl: operator interface.
-- SafetyControl: software fault monitoring.
-- CoilProfile: configuration and storage.
+Approved design direction: one common synchronization engine, two stepper motors and three winding algorithms. Separate electronic gear and cam modules are not required.
 
-Use nonblocking motion control and continuously monitor inputs and faults. Keep hardware-dependent code separate from winding mathematics.
+Proposed minimal implementation (C++ header/source pairs as appropriate):
+- CoilWinder.ino: orchestration and state machine.
+- MotorControl: both motor axes, homing and limits.
+- MotorSync: coordinated step generation and position tracking.
+- CoilMath: winding parameters and three winding algorithms.
+- UserInterface: keypad and four-row display.
+- Safety: software fault monitoring; independent hardware emergency stop remains mandatory.
+
+Use nonblocking motion control and continuously monitor inputs and faults. Keep hardware-dependent code separate from winding mathematics. File names and internal organization may evolve.
 
 ## 10. Operating states
 POWER ON → INITIALIZE → HOME → READY → WINDING → COMPLETE.
@@ -116,7 +115,7 @@ Safety circuit, power supply, driver ratings, stopping behavior and guarding mus
 5. Synchronize both motors.
 6. Implement single-layer winding.
 7. Implement multi-layer winding.
-8. Develop universal crossover algorithm.
+8. Develop retrogressive universal winding first, then progressive winding.
 9. Develop keypad and display menus.
 10. Implement coil profile storage.
 11. Integrate and validate safety and fault handling.
@@ -131,4 +130,38 @@ Use this specification as the baseline for iterative engineering and AI-assisted
 ## 15. Open decisions
 Arduino model; driver model and interface; motor ratings and step angle; lead screw lead, travel and backlash; power supply; display model; keypad model; toggle function; sensor selection; spindle and guide speed limits; winding accuracy and tension targets; crossover geometry; emergency stop circuit; test acceptance tolerances.
 
-All requirements are preliminary. No hardware selection, wiring, or implementation has been validated.
+The simplified architecture and synchronization requirements are approved as the design direction. Other preliminary choices remain subject to validation. No hardware selection, wiring, or implementation has been validated.
+
+## 16. Motor synchronization requirements (approved design direction)
+
+| ID | Requirement |
+|---|---|
+| SYNC-001 | The rotary spindle shall serve as the master axis. |
+| SYNC-002 | The linear axis shall follow a calculated relationship to commanded spindle position. |
+| SYNC-003 | Fractional step ratios shall be supported without cumulative rounding drift. |
+| SYNC-004 | The guide shall reverse at calculated winding boundaries using physically achievable motion profiles. |
+| SYNC-005 | Universal winding shall support corrected crossover ratios to avoid direct overlap of successive patterns. |
+| SYNC-006 | Synchronization shall be maintained during coordinated acceleration and deceleration. |
+| SYNC-007 | All three winding types shall use a common synchronization engine. |
+| SYNC-008 | Progressive and retrogressive universal winding shall be supported; retrogressive winding shall be developed first. |
+| SYNC-009 | Wire spacing shall be configurable. |
+| SYNC-010 | The system shall prevent movement beyond established travel limits. |
+
+### 16.1 Direct step synchronization
+For nominal constant traverse, K = L × S2 / S1, where K is linear steps per rotary step, L is absolute linear travel per spindle revolution (mm), S1 is effective spindle steps per revolution, and S2 is effective guide steps per mm. Direction and reversal are handled separately. Cylindrical winding uses pitch for L; universal winding uses winding width times corrected crossovers per revolution. The ratio describes nominal motion, not instantaneous reversal dynamics. Use a fractional accumulator or equivalent position-based method; schedule pulses within driver and motor limits. Commanded steps do not guarantee actual position if steps are lost.
+
+## 17. Historical research and engineering validation
+
+Reference collection: Adobe Scan Dec 07, 2026.pdf (16 pages), intended repository path References/UniversalCoilWinding.pdf; PDF upload pending.
+
+- A. W. Simon, Winding the Universal Coil, Electronics, October 1936.
+- A. W. Simon, Universal Coil Design, Radio, February–March 1947.
+- E. Watkinson, Universal Coil Winding, Radio and Electrical Review, March 1961.
+
+Research informs crossover geometry, phase displacement, wire spacing, guide design, tension, and winding stability. Historical empirical starting point: nominal crossovers per revolution n ≤ 2d/(3c), where d is former diameter and c is winding width. Historical spacing factors (Simon approximately 1.25; Watkinson 8/7 under specified wire and guide conditions) are experimental starting points, not mandatory defaults. Verify source equations and definitions before implementation; the scan is imperfect and Watkinson's continuation is missing.
+
+Engineering validation shall address guide lateral play and backlash, wire tension, insulation protection, feasible reversal speeds, missed steps, pattern consistency, and winding stability as diameter increases. Regular spokes may be used as a diagnostic for patterns designed to produce them. Exact tolerances, spacing defaults, and feedback requirements remain open.
+
+## 18. Revision history
+- 0.1 (2026-12-07): Initial requirements.
+- 0.2 (2026-12-07): Approved simplified direct motor synchronization architecture, common winding engine, SYNC-001 through SYNC-010, retrogressive-first development, and historical research validation plan. Hardware and exact universal winding equations remain pending.
