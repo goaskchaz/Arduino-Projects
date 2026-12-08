@@ -1,6 +1,6 @@
 # Arduino Coil Winding Machine (ACWM)
 ## System Requirements Specification
-Version: 0.2 | Date: 2026-12-07 | Status: Design direction approved; implementation pending
+Version: 0.3 | Date: 2026-12-07 | Status: Design direction approved; implementation pending
 
 ## 1. Objective
 Develop an Arduino-controlled coil winding machine with two synchronized stepper motors, supporting single-layer cylindrical, multi-layer cylindrical, and universal crossover coils.
@@ -162,6 +162,39 @@ Research informs crossover geometry, phase displacement, wire spacing, guide des
 
 Engineering validation shall address guide lateral play and backlash, wire tension, insulation protection, feasible reversal speeds, missed steps, pattern consistency, and winding stability as diameter increases. Regular spokes may be used as a diagnostic for patterns designed to produce them. Exact tolerances, spacing defaults, and feedback requirements remain open.
 
-## 18. Revision history
+## 18. Programming languages, standards and development tools
+
+| ID | Requirement |
+|---|---|
+| SW-001 | Embedded machine control shall use C++ with the Arduino framework. |
+| SW-002 | Engineering calculations, simulation and supporting validation shall use Python 3. |
+| SW-003 | Software shall be modular, using object-oriented design where useful and avoiding unnecessary complexity. |
+| SW-004 | Motor control shall use nonblocking, coordinated step generation with timing expressed in microseconds where appropriate. |
+| SW-005 | Internal linear measurements shall use metric units (mm); rotary position shall use step counts and revolutions. |
+| SW-006 | Hardware-dependent code shall remain separate from winding mathematics. |
+| SW-007 | Source code and documentation shall be version controlled in GitHub; project documentation shall use Markdown. |
+| SW-008 | Mathematical functions shall validate inputs and be tested before use in powered winding operations. |
+
+### 18.1 Development environment
+Start with Arduino IDE 2 for compiling, uploading and bench testing. Visual Studio Code and PlatformIO are optional as complexity increases. Python 3 and Matplotlib are the preferred supporting tools for engineering calculations and winding visualization.
+
+### 18.2 Proposed source organization
+- Software/CoilWinder/CoilWinder.ino
+- Software/CoilWinder/Config.h
+- Software/CoilWinder/MotorControl.h and MotorControl.cpp
+- Software/CoilWinder/MotorSync.h and MotorSync.cpp
+- Software/CoilWinder/CoilMath.h and CoilMath.cpp
+- Software/CoilWinder/UserInterface.h and UserInterface.cpp
+- Software/CoilWinder/Safety.h and Safety.cpp
+- Simulation/CoilSimulator.py
+- Simulation/CoilMathTest.py
+
+File names and internal class boundaries are provisional. The embedded controller shall not depend on Python at runtime.
+
+### 18.3 Candidate libraries
+AccelStepper for independent motor testing; FastAccelStepper for higher-performance step generation on supported boards; Keypad for keypad input; LiquidCrystal_I2C for compatible displays; EEPROM or board-supported nonvolatile storage for configuration. These are candidates, not mandated dependencies. Verify compatibility, timing, memory and coordinated motion behavior after selecting hardware. A dedicated synchronization routine may be necessary. Exact C++ standard, board and library versions remain open.
+
+## 19. Revision history
 - 0.1 (2026-12-07): Initial requirements.
 - 0.2 (2026-12-07): Approved simplified direct motor synchronization architecture, common winding engine, SYNC-001 through SYNC-010, retrogressive-first development, and historical research validation plan. Hardware and exact universal winding equations remain pending.
+- 0.3 (2026-12-07): Approved C++/Arduino and Python 3 development languages, SW-001 through SW-008, initial development environment, proposed source organization and candidate libraries.
