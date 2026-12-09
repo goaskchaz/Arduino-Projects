@@ -1,6 +1,6 @@
 # Arduino Coil Winding Machine (ACWM)
 ## System Requirements Specification
-Version: 0.4 | Date: 2026-12-08 | Status: Design direction approved; implementation pending
+Version: 0.5 | Date: 2026-12-08 | Status: Design direction approved; implementation pending
 
 ## 1. Objective
 Develop an Arduino-controlled coil winding machine with two synchronized stepper motors, supporting single-layer cylindrical, multi-layer cylindrical, and universal crossover coils.
@@ -241,8 +241,40 @@ Arduino Uno R3 is the initial controller (ATmega328P architecture, 16 MHz, 32 KB
 
 Open items: motor quantity and axis assignment, driver replacement selection, lead screw lead and travel, power supply, LCD model, safety circuit, sensors, pin allocation and achievable motor speed/torque. No wiring or powered operation has been validated.
 
-## 20. Revision history
+## 20. Rotary and linear mechanical assemblies (2026-12-08)
+
+Source: four operator-supplied photographs. Available assemblies are recorded; dimensions and performance are not yet validated.
+
+### 20.1 Rotary axis (Motor 1)
+Available spindle assembly includes a stepper motor, slotted mounting bracket, direct shaft connection, three-jaw drill chuck, aluminum extrusion base and adjustable pointed tailstock center. Motor appears consistent with the previously documented Minebea NEMA 23; confirm nameplate and axis assignment. Chuck capacity, usable former length, alignment, runout, bearing support and safe speed remain TBD.
+
+### 20.2 Linear axis (Motor 2)
+Available linear actuator includes aluminum extrusion, lead screw, end support, moving carriage with mounting holes, motor mounting plate and direct shaft coupling. Carriage is intended to carry the wire guide; tensioner location remains a design option. Measure actual screw lead (travel per revolution), usable stroke, backlash, carriage play and feasible reversal speed.
+
+Motor label: 57H56H3004A2; 1.8 degrees/full step (200 full steps/revolution); 3.0 A; identification number 20210319. Four-wire bipolar configuration; apparent NEMA 23 frame to verify. Voltage, resistance, inductance, torque and exact driver current convention remain TBD.
+
+| Motor terminal | Wire color |
+|---|---|
+| A+ | Red |
+| A- | Green |
+| B+ | Yellow |
+| B- | Blue |
+
+Verify winding pairs with power disconnected. Existing L293D shield (0.6 A/bridge) is not approved for either motor at rated current. Select appropriately rated current-regulated drivers independently for each motor; a common driver model may be considered if adjustable across both required current ranges.
+
+### 20.3 Mechanical requirements
+| ID | Requirement |
+|---|---|
+| HW-023 | Provide a rotary chuck and adjustable tailstock or equivalent support for coil formers; verify alignment and secure retention. |
+| HW-024 | Provide a lead screw carriage for mounting and positioning the wire guide. |
+| HW-025 | Measure and calibrate actual linear travel per screw revolution, usable stroke and backlash before synchronized winding. |
+| HW-026 | Verify spindle runout, carriage play, mechanical clearances and achievable motion limits before powered winding. |
+
+The two photographed assemblies are available for prototype development. Final motor identity for the rotary axis, driver selection, power supply, lead screw specifications, guide and tensioner design, guarding, homing and limit switches remain open. No photographs uploaded to GitHub; specifications only.
+
+## 21. Revision history
 - 0.1 (2026-12-07): Initial requirements.
 - 0.2 (2026-12-07): Approved simplified direct motor synchronization architecture, common winding engine, SYNC-001 through SYNC-010, retrogressive-first development, and historical research validation plan. Hardware and exact universal winding equations remain pending.
 - 0.3 (2026-12-07): Approved C++/Arduino and Python 3 development languages, SW-001 through SW-008, initial development environment, proposed source organization and candidate libraries.
 - 0.4 (2026-12-08): Recorded available hardware and keypad pinout, identified motor shield current incompatibility, and added HW-019 through HW-022. Final driver selection and hardware validation remain pending.
+- 0.5 (2026-12-08): Added rotary spindle and linear actuator assemblies, Motor 2 nameplate and wiring, and HW-023 through HW-026. Mechanical calibration and driver selection pending.
