@@ -1,6 +1,6 @@
 # Arduino Coil Winding Machine (ACWM)
 ## System Requirements Specification
-Version: 0.3 | Date: 2026-12-07 | Status: Design direction approved; implementation pending
+Version: 0.4 | Date: 2026-12-08 | Status: Design direction approved; implementation pending
 
 ## 1. Objective
 Develop an Arduino-controlled coil winding machine with two synchronized stepper motors, supporting single-layer cylindrical, multi-layer cylindrical, and universal crossover coils.
@@ -194,7 +194,55 @@ File names and internal class boundaries are provisional. The embedded controlle
 ### 18.3 Candidate libraries
 AccelStepper for independent motor testing; FastAccelStepper for higher-performance step generation on supported boards; Keypad for keypad input; LiquidCrystal_I2C for compatible displays; EEPROM or board-supported nonvolatile storage for configuration. These are candidates, not mandated dependencies. Verify compatibility, timing, memory and coordinated motion behavior after selecting hardware. A dedicated synchronization routine may be necessary. Exact C++ standard, board and library versions remain open.
 
-## 19. Revision history
+## 19. Available hardware inventory and compatibility (2026-12-08)
+
+Source: five operator-supplied photographs and MPJA specification sheets. Inventory does not imply approval for powered operation.
+
+| Existing requirement | Available component | Status |
+|---|---|---|
+| HW-001 | Arduino Uno R3, ATmega328P-style board | Initial development controller; timing, memory and pin budget to validate |
+| HW-003 / HW-004 | Minebea NEMA 23, 23KM-K005-34U, MPJA 35032-MS | Candidate motor; quantity and axis assignment TBD |
+| HW-008 | MPJA 32340-SW metal 3x4 matrix keypad | Selected for initial development |
+| HW-002 | MPJA 30292-MP L293D Arduino motor shield | Inventory only; not approved for rated-current operation with listed motor |
+| HW-019 | Arduino screw shield expansion board | Available terminal breakout; pin continuity and stacking compatibility TBD |
+
+### 19.1 Motor specifications
+MPJA 35032-MS sheet: Minebea 23KM-K005-34U, NEMA 23, 5 VDC, 1.5 A, 3.45 ohms, 2.4 mH, 1.8 degrees per full step (200 steps/revolution), 760 mNm holding torque, six leads, described as four-phase unipolar. Shaft diameter 6.35 mm; nominal shaft length 19 mm in description and 20 mm in drawing. Body approximately 56.4 mm square, 54 mm maximum length in drawing. Mounting hole spacing 47.14 mm, four 5.08 mm through holes. Verify actual dimensions and winding ratings before fabrication or driver configuration.
+
+Winding groups: leads 1-2-3 (center tap 2), 4-5-6 (center tap 5). Bipolar series uses outer leads 1/3 and 4/6, with center taps separately insulated; half-coil and unipolar alternatives shown in supplier sheet. Verify connector numbering and continuity with power disconnected. Current setting depends on winding configuration and driver rating conventions; do not assume the listed 1.5 A applies unchanged to full-series operation.
+
+### 19.2 Keypad
+MPJA 32340-SW: heavy-duty metal 12-button telephone-style matrix, 7 connections, contact rating 200 mA maximum at 24 VDC, contact resistance 200 ohms maximum, approximate actuation force 100 g. Use low-voltage logic scanning.
+| Matrix signal | Keypad connector pin | Keys |
+|---|---|---|
+| Row 1 | 4 | 1,2,3 |
+| Row 2 | 2 | 4,5,6 |
+| Row 3 | 1 | 7,8,9 |
+| Row 4 | 6 | *,0,# |
+| Column 1 | 3 | 1,4,7,* |
+| Column 2 | 7 | 2,5,8,0 |
+| Column 3 | 5 | 3,6,9,# |
+
+Arduino pin assignments TBD.
+
+### 19.3 Existing motor shield
+MPJA 30292-MP: L293D H-bridge shield, 5 V logic, external motor supply 4.5–15 V per sheet, 0.6 A per bridge, supports two bipolar or unipolar steppers. Supplier references legacy Adafruit Motor Shield library. The listed motor current exceeds shield continuous bridge rating. Do not connect these motors for rated-current operation using this shield. Select appropriately rated current-regulated step/direction drivers after confirming winding configuration and supply requirements. The shield's legacy interface differs from step/direction drivers. Separate motor and logic supplies and independent emergency stopping shall be evaluated for final architecture.
+
+### 19.4 Controller and terminal breakout
+Arduino Uno R3 is the initial controller (ATmega328P architecture, 16 MHz, 32 KB flash, 2 KB SRAM, nominal 5 V logic). Verify board identity and available resources. Screw shield exposes Arduino digital, analog, power and ground terminals; it does not add GPIO or motor drive capability. Verify pin mapping and electrical continuity before use. A 3x4 keypad requires seven GPIO if directly connected; reserve I2C pins for a compatible display if selected. Prepare a pin allocation table including drivers, keypad, display, limits, homing and safety status before wiring.
+
+### 19.5 Hardware validation requirements
+| ID | Requirement |
+|---|---|
+| HW-019 | Provide a suitable terminal breakout or equivalent secure wiring connections. |
+| HW-020 | Motor drivers shall be rated for the selected winding configuration, current, supply voltage and thermal conditions. |
+| HW-021 | Verify motor winding continuity, connector pinout and driver current settings before powered testing. |
+| HW-022 | Verify controller GPIO, memory and pulse timing capacity for simultaneous motion and operator interface. |
+
+Open items: motor quantity and axis assignment, driver replacement selection, lead screw lead and travel, power supply, LCD model, safety circuit, sensors, pin allocation and achievable motor speed/torque. No wiring or powered operation has been validated.
+
+## 20. Revision history
 - 0.1 (2026-12-07): Initial requirements.
 - 0.2 (2026-12-07): Approved simplified direct motor synchronization architecture, common winding engine, SYNC-001 through SYNC-010, retrogressive-first development, and historical research validation plan. Hardware and exact universal winding equations remain pending.
 - 0.3 (2026-12-07): Approved C++/Arduino and Python 3 development languages, SW-001 through SW-008, initial development environment, proposed source organization and candidate libraries.
+- 0.4 (2026-12-08): Recorded available hardware and keypad pinout, identified motor shield current incompatibility, and added HW-019 through HW-022. Final driver selection and hardware validation remain pending.
