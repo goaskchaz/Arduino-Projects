@@ -1,6 +1,6 @@
 # Arduino Coil Winding Machine (ACWM)
 ## System Requirements Specification
-Version: 0.6 | Date: 2026-12-08 | Status: Design direction approved; implementation pending
+Version: 0.7 | Date: 2026-12-08 | Status: Design direction approved; implementation pending
 
 ## 1. Objective
 Develop an Arduino-controlled coil winding machine with two synchronized stepper motors, supporting single-layer cylindrical, multi-layer cylindrical, and universal crossover coils.
@@ -293,7 +293,36 @@ Functional distribution: 120 VAC input → fused main switch → 24 VDC supply �
 
 Initial microstepping candidate: 1/8 (1600 pulses/revolution for each 200-step motor). Driver current settings, exact driver revision, logic interface, converter rating, branch protection and emergency stop implementation remain subject to validation. Motor power isolation alone is not proof of safe stopping; evaluate inertia, stored energy and required stopping behavior. This is a functional architecture, not a wiring diagram.
 
-## 22. Revision history
+## 22. Electrical enclosure and operator panel (approved baseline)
+
+Use one centralized grounded steel electrical enclosure with hinged door and removable mounting plate, combining power distribution, motor drivers, Arduino and operator interface. Preliminary enclosure size: 16 × 12 × 8 inches; verify actual component dimensions, door depth, wiring bend radii, electrical clearances and thermal performance before purchase.
+
+| ID | Requirement |
+|---|---|
+| HW-034 | Contain all control and power distribution electronics within a single electrical enclosure. |
+| HW-035 | Mount the keypad, four-row display, main power switch, emergency stop and optional speed control on the enclosure door, subject to safe wiring and accessibility. |
+| HW-036 | Provide a removable internal mounting plate. |
+| HW-037 | Provide adequate ventilation and heat dissipation consistent with environmental protection and component ratings. |
+| HW-038 | Separate mains, motor power and low-voltage control wiring. |
+| HW-039 | Provide secure external connections, strain relief, protective earth bonding of enclosure and door, and protection against accidental contact with mains terminals. |
+| HW-040 | Provide accessible Arduino USB programming connections without exposing live mains wiring or backfeeding power. |
+
+### 22.1 Proposed internal arrangement
+Mount the 24 V supply, fused distribution and motor isolation contactor in the power section; mount both DM542E driver candidates with manufacturer-required orientation and cooling clearance. Locate the buck converter and Arduino/screw shield in the low-voltage control section. Use terminal blocks, cable glands and wiring ducts as needed. Keep door wiring flexible, secured and protected.
+
+### 22.2 Proposed external connection designations
+| ID | Connection |
+|---|---|
+| J1 | 120 VAC power input |
+| J2 | Motor 1 — rotary spindle |
+| J3 | Motor 2 — linear traverse |
+| J4 | Home and limit switches |
+| J5 | Optional future sensors |
+| J6 | Arduino USB programming access |
+
+Connection designations are provisional; connector types, ratings, enclosure protection rating, ventilation method and exact layout remain TBD. Motor connections must not be disconnected while drivers are energized. The enclosure is not a substitute for guarding moving mechanical parts. Verify emergency stop accessibility and electrical safety before powered operation.
+
+## 23. Revision history
 - 0.1 (2026-12-07): Initial requirements.
 - 0.2 (2026-12-07): Approved simplified direct motor synchronization architecture, common winding engine, SYNC-001 through SYNC-010, retrogressive-first development, and historical research validation plan. Hardware and exact universal winding equations remain pending.
 - 0.3 (2026-12-07): Approved C++/Arduino and Python 3 development languages, SW-001 through SW-008, initial development environment, proposed source organization and candidate libraries.
@@ -301,3 +330,5 @@ Initial microstepping candidate: 1/8 (1600 pulses/revolution for each 200-step m
 - 0.5 (2026-12-08): Added rotary spindle and linear actuator assemblies, Motor 2 nameplate and wiring, and HW-023 through HW-026. Mechanical calibration and driver selection pending.
 
 - 0.6 (2026-12-08): Adopted simplified single-supply power distribution baseline, retained Uno R3, selected DM542E as baseline driver candidate, and added HW-027 through HW-033 and SW-009 through SW-011. Electrical ratings and safety implementation remain pending validation.
+
+- 0.7 (2026-12-08): Adopted single electrical enclosure and integrated operator panel; added HW-034 through HW-040 and proposed external connection designations. Enclosure dimensions and detailed layout remain preliminary.
