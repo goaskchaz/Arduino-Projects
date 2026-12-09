@@ -1,5 +1,5 @@
 # ACWM Hardware Component Test Plan (HCTP)
-Version: 0.1 | Date: 2026-12-08 | Status: Approved framework; execution pending
+Version: 0.2 | Date: 2026-12-08 | Status: Approved framework; execution pending
 
 ## 1. Methodology
 Visual inspection → electrical/mechanical verification → individual tests → subsystem tests → integration → final acceptance. Establish quantitative acceptance criteria from component specifications and design tolerances before executing tests. All tests initially Not Tested. Optional components may be Not Applicable with justification.
@@ -53,3 +53,8 @@ Tests/Hardware/{Controller,Power,OperatorInterface,Motors,Mechanical,Safety}/; T
 
 ## 8. Revision history
 - 0.1: Initial approved test framework and 28 component test objectives.
+
+## 9. Progressive test configurations
+Use [HardwareTestConfigurations.md](HardwareTestConfigurations.md) for approved HTC-001 through HTC-009. Begin with Arduino, LCD and keypad together; retain individual component checks and safety prerequisites.
+
+Revision 0.2 (2026-12-08): Adopted progressive test configurations.
