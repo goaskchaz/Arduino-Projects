@@ -1,5 +1,5 @@
 # ACWM Hardware Component Test Plan (HCTP)
-Version: 0.3 | Date: 2026-12-08 | Status: Approved framework; execution pending
+Version: 0.4 | Date: 2026-12-08 | Status: Approved framework; execution pending
 
 ## 1. Methodology
 Visual inspection → electrical/mechanical verification → individual tests → subsystem tests → integration → final acceptance. Establish quantitative acceptance criteria from component specifications and design tolerances before executing tests. All tests initially Not Tested. Optional components may be Not Applicable with justification.
@@ -61,3 +61,8 @@ Revision 0.2 (2026-12-08): Adopted progressive test configurations.
 
 ## 10. Diagnostic development
 Follow [HardwareDiagnosticSoftwarePlan.md](HardwareDiagnosticSoftwarePlan.md) for software and manual diagnostics covering all eleven configurations. Revision 0.3 (2026-12-08): expanded configuration sequence and diagnostic coverage.
+
+## 11. Engineering tolerances
+Maintain acceptance limits and validation evidence in [EngineeringToleranceRegister.md](EngineeringToleranceRegister.md). Establish applicable limits and measurement uncertainty before executing acceptance tests. Provisional targets are not final specifications.
+
+Revision 0.4 (2026-12-08): Added engineering tolerance register reference.
