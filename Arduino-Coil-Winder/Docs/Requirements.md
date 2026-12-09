@@ -1,6 +1,6 @@
 # Arduino Coil Winding Machine (ACWM)
 ## System Requirements Specification
-Version: 0.7 | Date: 2026-12-08 | Status: Design direction approved; implementation pending
+Version: 0.8 | Date: 2026-12-08 | Status: Design direction approved; implementation pending
 
 ## 1. Objective
 Develop an Arduino-controlled coil winding machine with two synchronized stepper motors, supporting single-layer cylindrical, multi-layer cylindrical, and universal crossover coils.
@@ -322,7 +322,27 @@ Mount the 24 V supply, fused distribution and motor isolation contactor in the p
 
 Connection designations are provisional; connector types, ratings, enclosure protection rating, ventilation method and exact layout remain TBD. Motor connections must not be disconnected while drivers are energized. The enclosure is not a substitute for guarding moving mechanical parts. Verify emergency stop accessibility and electrical safety before powered operation.
 
-## 23. Revision history
+## 23. Mechanical work area and machine base (approved baseline)
+
+Provide a modular benchtop winding station with a rigid common mechanical base, existing rotary spindle and adjustable tailstock, linear traverse, wire guide, spool holder, mechanical tensioner and transparent guarding. The electrical enclosure may be secured to the base or separately to the workbench, with controls and emergency stop accessible outside the guarded area. A dedicated stand is optional; secure the machine to a stable supporting surface.
+
+| ID | Requirement |
+|---|---|
+| HW-041 | Provide a rigid common machine base. |
+| HW-042 | Provide adjustable mounting of mechanical assemblies. |
+| HW-043 | Maintain alignment between rotary spindle, tailstock and linear traverse. |
+| HW-044 | Provide an interchangeable wire spool holder. |
+| HW-045 | Provide adjustable mechanical wire tension control. |
+| HW-046 | Provide a wire guide that minimizes insulation damage. |
+| HW-047 | Provide transparent guarding of hazardous moving components; evaluate interlocking and containment requirements. |
+| HW-048 | Provide unobstructed access for coil installation and removal when safely stopped. |
+| HW-049 | Secure the electrical enclosure to the machine base or workbench, with accessible controls outside the guarded area. |
+| HW-050 | Provide organized and protected cable routing. |
+| HW-051 | A dedicated machine stand is optional; operation on a suitable existing workbench shall be supported. |
+
+Preliminary base concept: 36 × 24 inches using 40 × 40 mm aluminum extrusion. Dimensions and materials are provisional pending measurement of existing assemblies, maximum coil length and diameter, traverse stroke, guard clearance, rigidity and stability. Use adjustable mechanical tensioning without additional electronics as the initial approach. Normal operation is intended to require only an external AC power connection. Guard design and safe access must be validated before powered operation.
+
+## 24. Revision history
 - 0.1 (2026-12-07): Initial requirements.
 - 0.2 (2026-12-07): Approved simplified direct motor synchronization architecture, common winding engine, SYNC-001 through SYNC-010, retrogressive-first development, and historical research validation plan. Hardware and exact universal winding equations remain pending.
 - 0.3 (2026-12-07): Approved C++/Arduino and Python 3 development languages, SW-001 through SW-008, initial development environment, proposed source organization and candidate libraries.
@@ -332,3 +352,5 @@ Connection designations are provisional; connector types, ratings, enclosure pro
 - 0.6 (2026-12-08): Adopted simplified single-supply power distribution baseline, retained Uno R3, selected DM542E as baseline driver candidate, and added HW-027 through HW-033 and SW-009 through SW-011. Electrical ratings and safety implementation remain pending validation.
 
 - 0.7 (2026-12-08): Adopted single electrical enclosure and integrated operator panel; added HW-034 through HW-040 and proposed external connection designations. Enclosure dimensions and detailed layout remain preliminary.
+
+- 0.8 (2026-12-08): Approved mechanical work area and machine base, HW-041 through HW-051, optional dedicated stand and flexible enclosure mounting. Dimensions and guarding details remain preliminary.
