@@ -1,6 +1,6 @@
 # Arduino Coil Winding Machine (ACWM)
 ## System Requirements Specification
-Version: 0.8 | Date: 2026-12-08 | Status: Design direction approved; implementation pending
+Version: 0.9 | Date: 2026-12-08 | Status: Design direction approved; implementation pending
 
 ## 1. Objective
 Develop an Arduino-controlled coil winding machine with two synchronized stepper motors, supporting single-layer cylindrical, multi-layer cylindrical, and universal crossover coils.
@@ -342,7 +342,23 @@ Provide a modular benchtop winding station with a rigid common mechanical base, 
 
 Preliminary base concept: 36 × 24 inches using 40 × 40 mm aluminum extrusion. Dimensions and materials are provisional pending measurement of existing assemblies, maximum coil length and diameter, traverse stroke, guard clearance, rigidity and stability. Use adjustable mechanical tensioning without additional electronics as the initial approach. Normal operation is intended to require only an external AC power connection. Guard design and safe access must be validated before powered operation.
 
-## 24. Revision history
+## 24. Hardware testing and acceptance (approved baseline)
+
+Maintain a separate [Hardware Component Test Plan](HardwareTestPlan.md) with component test IDs, traceability, diagnostic sketches and recorded results.
+
+| ID | Requirement |
+|---|---|
+| TEST-001 | Test each hardware component independently. |
+| TEST-002 | Establish acceptance criteria before testing. |
+| TEST-003 | Develop reusable hardware diagnostic programs. |
+| TEST-004 | Record all test results. |
+| TEST-005 | Correct and retest failed components. |
+| TEST-006 | Maintain traceability between requirements and tests. |
+| TEST-007 | Complete subsystem testing before system integration. |
+| TEST-008 | Version-control test procedures and diagnostic programs. |
+| TEST-009 | Validate electrical and mechanical safety before powered motion testing. |
+
+## 25. Revision history
 - 0.1 (2026-12-07): Initial requirements.
 - 0.2 (2026-12-07): Approved simplified direct motor synchronization architecture, common winding engine, SYNC-001 through SYNC-010, retrogressive-first development, and historical research validation plan. Hardware and exact universal winding equations remain pending.
 - 0.3 (2026-12-07): Approved C++/Arduino and Python 3 development languages, SW-001 through SW-008, initial development environment, proposed source organization and candidate libraries.
@@ -354,3 +370,5 @@ Preliminary base concept: 36 × 24 inches using 40 × 40 mm aluminum extrusion. 
 - 0.7 (2026-12-08): Adopted single electrical enclosure and integrated operator panel; added HW-034 through HW-040 and proposed external connection designations. Enclosure dimensions and detailed layout remain preliminary.
 
 - 0.8 (2026-12-08): Approved mechanical work area and machine base, HW-041 through HW-051, optional dedicated stand and flexible enclosure mounting. Dimensions and guarding details remain preliminary.
+
+- 0.9 (2026-12-08): Approved hardware testing framework, TEST-001 through TEST-009, and separate HardwareTestPlan.md v0.1. Detailed procedures, tolerances and execution pending.
