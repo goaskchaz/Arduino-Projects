@@ -1,18 +1,18 @@
 # Arduino Coil Winding Machine (ACWM)
 ## System Requirements Specification
-Version: 0.5 | Date: 2026-12-08 | Status: Design direction approved; implementation pending
+Version: 0.6 | Date: 2026-12-08 | Status: Design direction approved; implementation pending
 
 ## 1. Objective
 Develop an Arduino-controlled coil winding machine with two synchronized stepper motors, supporting single-layer cylindrical, multi-layer cylindrical, and universal crossover coils.
 
 ## 2. Architecture
-Arduino controls a dual stepper driver with independent rotary spindle (Motor 1) and linear lead-screw wire guide (Motor 2). Operator inputs are a telephone-style keypad and switches; output is a four-row display. The wire guide and tensioner control wire placement. Emergency stopping must be independent of Arduino software.
+Arduino controls two independent STEP/DIR stepper drivers with independent rotary spindle (Motor 1) and linear lead-screw wire guide (Motor 2). Operator inputs are a telephone-style keypad and switches; output is a four-row display. The wire guide and tensioner control wire placement. Emergency stopping must be independent of Arduino software.
 
 ## 3. Hardware requirements
 | ID | Component | Purpose |
 |---|---|---|
 | HW-001 | Arduino | Main controller |
-| HW-002 | Dual stepper driver | Independent motor control |
+| HW-002 | Two independent STEP/DIR stepper drivers | Independent motor control |
 | HW-003 | Stepper motor 1 | Rotary spindle |
 | HW-004 | Stepper motor 2 | Linear traverse |
 | HW-005 | Lead screw | Guide positioning |
@@ -226,7 +226,7 @@ MPJA 32340-SW: heavy-duty metal 12-button telephone-style matrix, 7 connections,
 Arduino pin assignments TBD.
 
 ### 19.3 Existing motor shield
-MPJA 30292-MP: L293D H-bridge shield, 5 V logic, external motor supply 4.5–15 V per sheet, 0.6 A per bridge, supports two bipolar or unipolar steppers. Supplier references legacy Adafruit Motor Shield library. The listed motor current exceeds shield continuous bridge rating. Do not connect these motors for rated-current operation using this shield. Select appropriately rated current-regulated step/direction drivers after confirming winding configuration and supply requirements. The shield's legacy interface differs from step/direction drivers. Separate motor and logic supplies and independent emergency stopping shall be evaluated for final architecture.
+MPJA 30292-MP: L293D H-bridge shield, 5 V logic, external motor supply 4.5–15 V per sheet, 0.6 A per bridge, supports two bipolar or unipolar steppers. Supplier references legacy Adafruit Motor Shield library. The listed motor current exceeds shield continuous bridge rating. Do not connect these motors for rated-current operation using this shield. Select appropriately rated current-regulated step/direction drivers after confirming winding configuration and supply requirements. The shield's legacy interface differs from step/direction drivers. Separate motor and logic branches from one main supply shall be used as described in Section 21.
 
 ### 19.4 Controller and terminal breakout
 Arduino Uno R3 is the initial controller (ATmega328P architecture, 16 MHz, 32 KB flash, 2 KB SRAM, nominal 5 V logic). Verify board identity and available resources. Screw shield exposes Arduino digital, analog, power and ground terminals; it does not add GPIO or motor drive capability. Verify pin mapping and electrical continuity before use. A 3x4 keypad requires seven GPIO if directly connected; reserve I2C pins for a compatible display if selected. Prepare a pin allocation table including drivers, keypad, display, limits, homing and safety status before wiring.
@@ -272,9 +272,32 @@ Verify winding pairs with power disconnected. Existing L293D shield (0.6 A/bridg
 
 The two photographed assemblies are available for prototype development. Final motor identity for the rotary axis, driver selection, power supply, lead screw specifications, guide and tensioner design, guarding, homing and limit switches remain open. No photographs uploaded to GitHub; specifications only.
 
-## 21. Revision history
+## 21. Simplified power distribution and controller architecture (approved baseline)
+
+Apply KISS: one main 24 VDC supply, two identical independently configured current-regulated drivers, one regulated 5 V converter, centralized fused distribution, and independent hardware emergency stopping. Retain the existing Uno R3 and screw shield for signal wiring; exclude the L293D motor shield.
+
+| ID | Requirement |
+|---|---|
+| HW-027 | Retain the Arduino Uno R3 as the initial controller; validate timing, memory and GPIO capacity. |
+| HW-028 | Use two independent STEP/DIR current-regulated drivers; Leadshine DM542E is the baseline candidate, subject to winding current and signal compatibility verification. |
+| HW-029 | Use one main 24 VDC supply; 6 A (144 W) is preliminary pending load and transient validation. |
+| HW-030 | Provide a regulated 24 VDC to 5 VDC buck converter for the Arduino via its USB power input and compatible logic devices; prevent backfeeding during programming. |
+| HW-031 | Provide centralized positive and return terminal buses with appropriately protected outgoing branches and a fused main power switch. |
+| HW-032 | Provide an independent hardware emergency stop and appropriately DC-rated motor power isolation contactor; keep logic power available for fault indication. |
+| HW-033 | Verify grounding, protective earth, conductor and fuse ratings, supply transient behavior, stopping performance and restart prevention before powered operation. |
+| SW-009 | Use timer-based or equivalent deterministic coordinated pulse generation. |
+| SW-010 | Maintain synchronization while servicing keypad and display operations. |
+| SW-011 | Measure maximum reliable synchronized motor speed during prototype testing. |
+
+Functional distribution: 120 VAC input → fused main switch → 24 VDC supply → fused distribution. Motor branch → emergency-stop isolation → separately protected driver branches → motors. Logic branch → buck converter → regulated 5 V USB power for Uno and compatible LCD/logic. Provide appropriate return conductors and protective earth. Never connect 24 V directly to the Uno or motor windings. No custom power distribution PCB or additional power shield is required.
+
+Initial microstepping candidate: 1/8 (1600 pulses/revolution for each 200-step motor). Driver current settings, exact driver revision, logic interface, converter rating, branch protection and emergency stop implementation remain subject to validation. Motor power isolation alone is not proof of safe stopping; evaluate inertia, stored energy and required stopping behavior. This is a functional architecture, not a wiring diagram.
+
+## 22. Revision history
 - 0.1 (2026-12-07): Initial requirements.
 - 0.2 (2026-12-07): Approved simplified direct motor synchronization architecture, common winding engine, SYNC-001 through SYNC-010, retrogressive-first development, and historical research validation plan. Hardware and exact universal winding equations remain pending.
 - 0.3 (2026-12-07): Approved C++/Arduino and Python 3 development languages, SW-001 through SW-008, initial development environment, proposed source organization and candidate libraries.
 - 0.4 (2026-12-08): Recorded available hardware and keypad pinout, identified motor shield current incompatibility, and added HW-019 through HW-022. Final driver selection and hardware validation remain pending.
 - 0.5 (2026-12-08): Added rotary spindle and linear actuator assemblies, Motor 2 nameplate and wiring, and HW-023 through HW-026. Mechanical calibration and driver selection pending.
+
+- 0.6 (2026-12-08): Adopted simplified single-supply power distribution baseline, retained Uno R3, selected DM542E as baseline driver candidate, and added HW-027 through HW-033 and SW-009 through SW-011. Electrical ratings and safety implementation remain pending validation.
