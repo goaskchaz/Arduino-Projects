@@ -1,6 +1,6 @@
 # Arduino Coil Winding Machine (ACWM)
 ## System Requirements Specification
-Version: 0.9 | Date: 2026-12-08 | Status: Design direction approved; implementation pending
+Version: 0.10 | Date: 2026-12-11 | Status: Design direction approved; implementation pending
 
 ## 1. Objective
 Develop an Arduino-controlled coil winding machine with two synchronized stepper motors, supporting single-layer cylindrical, multi-layer cylindrical, and universal crossover coils.
@@ -75,11 +75,11 @@ For constant-pitch cylindrical winding:
 - Linear motor RPM = spindle RPM × winding pitch / lead screw lead (mm/rev), assuming direct drive.
 - Nominal turns per layer ≈ floor(winding width / pitch); actual capacity depends on wire diameter and edge clearance.
 - Example: 60 RPM, 0.5 mm pitch, 8 mm lead gives 0.5 mm/s traverse and 3.75 linear motor RPM.
-- Synchronize by commanded spindle steps, not independent timing alone. Account for motor steps, microstepping, gearing, acceleration and backlash.
+- Synchronize by commanded spindle steps, not independent timing alone. Account for motor steps, microstepping, lead screw calibration, acceleration and backlash.
 - Universal crossover uses the same synchronization engine with a corrected crossover ratio and reciprocating guide position. Exact geometry, ratio correction and feasible reversal profiles require verification.
 
 ## 9. Software architecture
-Approved design direction: one common synchronization engine, two stepper motors and three winding algorithms. Separate electronic gear and cam modules are not required.
+Approved design direction: one common synchronization engine, two stepper motors and three winding algorithms. Electronic cams and electronic gears shall not be used, including virtual cam or gear emulation. Calculate guide position and coordinated motor steps directly from winding geometry and commanded spindle position.
 
 Proposed minimal implementation (C++ header/source pairs as appropriate):
 - CoilWinder.ino: orchestration and state machine.
@@ -146,6 +146,7 @@ The simplified architecture and synchronization requirements are approved as the
 | SYNC-008 | Progressive and retrogressive universal winding shall be supported; retrogressive winding shall be developed first. |
 | SYNC-009 | Wire spacing shall be configurable. |
 | SYNC-010 | The system shall prevent movement beyond established travel limits. |
+| SYNC-011 | The system shall use direct mathematical synchronization of the rotary and linear axes without electronic cams or electronic gears. |
 
 ### 16.1 Direct step synchronization
 For nominal constant traverse, K = L × S2 / S1, where K is linear steps per rotary step, L is absolute linear travel per spindle revolution (mm), S1 is effective spindle steps per revolution, and S2 is effective guide steps per mm. Direction and reversal are handled separately. Cylindrical winding uses pitch for L; universal winding uses winding width times corrected crossovers per revolution. The ratio describes nominal motion, not instantaneous reversal dynamics. Use a fractional accumulator or equivalent position-based method; schedule pulses within driver and motor limits. Commanded steps do not guarantee actual position if steps are lost.
@@ -158,7 +159,7 @@ Reference collection: Adobe Scan Dec 07, 2026.pdf (16 pages), intended repositor
 - A. W. Simon, Universal Coil Design, Radio, February–March 1947.
 - E. Watkinson, Universal Coil Winding, Radio and Electrical Review, March 1961.
 
-Research informs crossover geometry, phase displacement, wire spacing, guide design, tension, and winding stability. Historical empirical starting point: nominal crossovers per revolution n ≤ 2d/(3c), where d is former diameter and c is winding width. Historical spacing factors (Simon approximately 1.25; Watkinson 8/7 under specified wire and guide conditions) are experimental starting points, not mandatory defaults. Verify source equations and definitions before implementation; the scan is imperfect and Watkinson's continuation is missing.
+Historical cam and gear mechanisms and their equations are reference material only; they are not implementation requirements. Research informs crossover geometry, phase displacement, wire spacing, guide design, tension, and winding stability. Historical empirical starting point: nominal crossovers per revolution n ≤ 2d/(3c), where d is former diameter and c is winding width. Historical spacing factors (Simon approximately 1.25; Watkinson 8/7 under specified wire and guide conditions) are experimental starting points, not mandatory defaults. Verify source equations and definitions before implementation; the scan is imperfect and Watkinson's continuation is missing.
 
 Engineering validation shall address guide lateral play and backlash, wire tension, insulation protection, feasible reversal speeds, missed steps, pattern consistency, and winding stability as diameter increases. Regular spokes may be used as a diagnostic for patterns designed to produce them. Exact tolerances, spacing defaults, and feedback requirements remain open.
 
@@ -372,3 +373,5 @@ Maintain a separate [Hardware Component Test Plan](HardwareTestPlan.md) with com
 - 0.8 (2026-12-08): Approved mechanical work area and machine base, HW-041 through HW-051, optional dedicated stand and flexible enclosure mounting. Dimensions and guarding details remain preliminary.
 
 - 0.9 (2026-12-08): Approved hardware testing framework, TEST-001 through TEST-009, and separate HardwareTestPlan.md v0.1. Detailed procedures, tolerances and execution pending.
+
+- 0.10 (2026-12-11): Explicitly excluded electronic cams and gears, including virtual emulation; added SYNC-011 and retained direct mathematical motor synchronization. Historical mechanisms remain reference material only.
