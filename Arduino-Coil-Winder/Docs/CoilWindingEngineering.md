@@ -1,6 +1,6 @@
 # ACWM Coil Winding Engineering
 
-Version: 0.3 | Date: 2026-12-11 | Status: Draft
+Version: 0.4 | Date: 2026-12-11 | Status: Draft
 
 ## 1. Scope
 Develop and validate winding mathematics independently of firmware. Modes: single-layer, multilayer, retrogressive universal and progressive universal.
@@ -64,6 +64,40 @@ Fig. 67: woven layer consists of two wire layers. Fig. 70: integral edge bend co
 ## 14. Proposed validation additions
 Unit-test all 15 rational patterns and q calculation; verify both ratio signs and reciprocal convention; compare phase progression and actual angle with independent calculations; simulate corrected trajectories and wall closure; test wire spacing, guide alignment, repeatable tap/end positions and acceleration-limited reversals. No firmware changes or physical validation performed.
 
+## 15. Historical appendix nomenclature (pp. 92–93)
+Source: user photographs of Coil Winding appendix, pp92–93. Historical symbols are case-sensitive; use descriptive firmware names to avoid collisions with section 7 notation.
+| Symbol | Meaning |
+|---|---|
+| a | s/(q*c); also pi-coil spacing |
+| b | n*s/(q*pi*d) |
+| c | Cam size, inches |
+| d | Dowel diameter, inches |
+| e | p/(n*c) |
+| l | Winding length |
+| n | Crossovers per turn |
+| p | Winding pitch, 1/t |
+| q | Crossovers per winding cycle |
+| r | Driven gear teeth / driver gear teeth |
+| s | Axial center spacing of parallel wires |
+| t | Turns per inch |
+| w | Circumferential distance per winding cycle |
+| x | Progression or retrogression along edge, fraction of circumference |
+| y | Circumferential distance between crossovers |
+| z | Gear or rack tooth count |
+| N | Spokes or spirals per circumference (symbol at left margin partly obscured; consistent with earlier pages) |
+| P | Inherent machine pitch with 1:1 gearing |
+| T | Turns per layer |
+| V | Turns per multisection coil section |
+| W | Total coil turns |
+| beta | Cam follower climb angle |
+| gamma | Active cam section angle |
+| delta | Overall insulated wire diameter, inches |
+| pi | 3.1416 in historical reference |
+Gear subscripts distinguish universal cam/driver, progressive driven/driver and two idlers; retain original image for exact subscript verification. Do not assume x has identical meaning in every historical equation without checking context.
+Abbreviations: AWG American Wire Gauge; deg degree; dia diameter; in. inch; max maximum; min minimum; rpm revolutions per minute; tan tangent; tpi turns per inch; tpl turns per layer.
+## 16. Proposed software naming and units
+Use coilWidth (c), formerDiameter (d), wireDiameter (delta), crossoversPerTurn (n), crossoversPerCycle (q), windingPitch (p), gearRatio (r), wireSpacing (s), turnsPerLayer (T), turnsPerSection (V), totalTurns (W), wallPatternCount (N), progressionFraction (x). Distinguish nominal from corrected quantities and initial former diameter from instantaneous winding diameter. Use millimeters internally, optional imperial input/display; convert inches by 25.4 and TPI to pitch in mm by 25.4/TPI. Use language/library pi precision rather than rounded historical constant. Proposed names and unit policy are not implemented. Appendix images remain in conversation; no binary upload.
+
 ## References
 Requirements.md; HardwareTestPlan.md; HardwareTestConfigurations.md; EngineeringToleranceRegister.md.
 
@@ -73,3 +107,4 @@ Requirements.md; HardwareTestPlan.md; HardwareTestConfigurations.md; Engineering
 | 0.1 | 2026-12-08 | Initial engineering draft |
 | 0.2 | 2026-12-11 | Historical geometry, guide design, candidate formulas and image register |
 | 0.3 | 2026-12-11 | Added pp68–77 source formulas, pattern library, progression and wall geometry |
+| 0.4 | 2026-12-11 | Added appendix nomenclature, abbreviations and proposed software variable mapping |
