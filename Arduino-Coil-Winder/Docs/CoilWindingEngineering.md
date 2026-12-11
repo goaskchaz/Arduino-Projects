@@ -1,6 +1,6 @@
 # ACWM Coil Winding Engineering
 
-Version: 0.2 | Date: 2026-12-11 | Status: Draft
+Version: 0.3 | Date: 2026-12-11 | Status: Draft
 
 ## 1. Scope
 Develop and validate winding mathematics independently of firmware. Modes: single-layer, multilayer, retrogressive universal and progressive universal.
@@ -30,6 +30,40 @@ Compare ideal triangle and acceleration-limited trajectory; measure crossover co
 ## 9. Image register
 2868: p43 Fig40; 2869: p44 Fig41; 2870: p45 cam discussion; 2871: p49 Fig47; 2872: p50 Figs48–49; 2873: p51 Figs50–51; 2874: p52 Fig52; 2875: p53 Fig53; 2876: p54 insulation/speed; 2877: p55 production setup. Original images supplied in chat; binary copies not yet committed.
 
+## 10. Source-transcribed geometry and gear selection (pp. 68–77)
+Source: Coil Winding, Chapter 3, sections 16–18, photographs 2883–2892. Author/edition/year TBD. These formulas supersede the unverified progression convention in section 7, but remain subject to physical validation.
+- c = axial winding width between centers of outermost wires; d = former diameter (p68 prose calls it circumference, but p71 defines diameter and equations use pi*d); delta = insulated wire diameter; n = nominal crossovers per turn; q = crossovers per nominal winding cycle; s = axial center spacing; N = bends per edge circumference; r = spindle rotations / cam rotations.
+- alpha = atan(pi*d/(n*c)); source range 75–86 degrees, preferred initial 78 degrees. n_target = pi*d/(c*tan(78 degrees)) approximately 2*d/(3*c). Select nearest smaller suitable simple fraction and verify angle.
+- s = 1.25*delta (historical empirical factor, configurable); N = n*c/s (nominal estimate); turns per nominal cycle = q/n; y = pi*d/n; w = pi*d*q/n (nominal).
+- Reduce n/2 to a/b in lowest terms; q=2*a, nominal cycle turns=b.
+- Simon gear ratio r = (2/n)*(1 +/- s/(q*c)); plus progressive (bends advance opposite winding direction), minus retrogressive (advance with winding direction), per pp72,77. The source's denominator is q*c as confirmed by expanded equation p71. Require positive r.
+- Electronic cam cycles/spindle turn R=1/r; corrected crossovers n_eff=2/r; L=c*n_eff; K=L*S2/S1; traverse speed magnitude L*RPM/60. Use corrected rather than nominal n for executed motion and actual angle checks. Preserve phase across turns and controlled stops; do not round each cycle independently.
+- Example d=25.4 mm, c=5 mm, delta=0.2 mm: n_target approximately 3.38, select n=3, q=6, s=0.25 mm. Progressive r=0.6722222222; retrogressive r=0.6611111111. Example is illustrative, not an approved machine setting.
+## 11. Surface pattern library (Fig. 71)
+| n | q | Nominal turns/cycle |
+|---|---|---|
+| 6 | 6 | 1 |
+| 5 | 10 | 2 |
+| 4 | 4 | 1 |
+| 3 | 6 | 2 |
+| 2 | 2 | 1 |
+| 3/2 | 6 | 4 |
+| 4/3 | 4 | 3 |
+| 1 | 2 | 2 |
+| 2/3 | 2 | 3 |
+| 1/2 | 2 | 4 |
+| 2/5 | 2 | 5 |
+| 1/3 | 2 | 6 |
+| 1/4 | 2 | 8 |
+| 1/5 | 2 | 10 |
+| 1/6 | 2 | 12 |
+## 12. Wall patterns and production considerations
+Fig. 67: woven layer consists of two wire layers. Fig. 70: integral edge bend count gives spokes; nonintegral count gives spirals. N above is nominal; validate actual closure and bend count using corrected trajectory before promising a wall pattern. Source describes n=2 as tighter packing than n=3/2. Source recommends integral edge bend count and total turns an integral multiple of turns per woven layer for repeatable start/end guide positions. Verify actual corrected phase at taps and finish; do not silently change requested turn count. Measure insulated wire diameter using close-wound 100-turn sample length/100 (p74), or suitable calibrated measurement. Check angle at maximum diameter; fixed ratio increases angle as diameter grows. Avoid changing ratio mid-coil without pattern validation.
+## 13. Additional image register
+2883 p68 Fig66 geometry; 2884 p69 cycles and spacing; 2885 p70 Fig67 double layer; 2886 p71 Fig68 surface geometry and Simon equation; 2887 p72 Fig69 progression; 2888 p73 Fig70 wall patterns; 2889 p74 production and measurement; 2890 p75 Fig71 pattern library; 2891 p76 ratio selection; 2892 p77 Fig72 gear selection. Binary originals remain in chat, not committed.
+## 14. Proposed validation additions
+Unit-test all 15 rational patterns and q calculation; verify both ratio signs and reciprocal convention; compare phase progression and actual angle with independent calculations; simulate corrected trajectories and wall closure; test wire spacing, guide alignment, repeatable tap/end positions and acceleration-limited reversals. No firmware changes or physical validation performed.
+
 ## References
 Requirements.md; HardwareTestPlan.md; HardwareTestConfigurations.md; EngineeringToleranceRegister.md.
 
@@ -38,3 +72,4 @@ Requirements.md; HardwareTestPlan.md; HardwareTestConfigurations.md; Engineering
 |---|---|---|
 | 0.1 | 2026-12-08 | Initial engineering draft |
 | 0.2 | 2026-12-11 | Historical geometry, guide design, candidate formulas and image register |
+| 0.3 | 2026-12-11 | Added pp68–77 source formulas, pattern library, progression and wall geometry |
